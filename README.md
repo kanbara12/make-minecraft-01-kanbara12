@@ -61,8 +61,10 @@ take it.
 One island, 48 by 48 blocks and up to 40 blocks tall, floating in a starfield. The left half
 is generated first from the seed, then copied across the seam, so the terrain is symmetric
 before the player arrives: rolling grass hills, dirt and stone cliffs, trees, a plank deck
-on posts, four starshard sinkholes, and a cave pocket under the deepest sinkhole. Two glass
-altars stand on the seam, one on each side, with light columns over them.
+on posts and four starshard sinkholes, one of which opens into a cave pocket with its vein
+on the floor. Two glass altars stand on the seam, one on each side, with light columns over
+them. A new visit grows a new island; `?seed=N` pins one island for a repeatable scene or
+test.
 
 The eight block kinds are grass, dirt, stone, starshard ore, wood, leaf, plank and
 mirrorglass, plus empty air. A two-block strip of mirrorglass runs along the top of the seam
@@ -84,8 +86,8 @@ behind each one.
 | `3-mining.jpg` | a dug-out starshard vein under the crosshair, 2 of 8 shards in hand |
 | `4-win.jpg` | the win screen after both beacons are lit |
 
-A scene is staged with `?shot=start|play|twin|win&seed=7`; the page sets
-`window.__shotReady` once the frame is painted.
+A scene is staged with `?shot=start|play|twin|win&seed=7`, and a plain visit starts from a
+random seed. The page sets `window.__shotReady` once a staged frame is painted.
 
 ## Files
 

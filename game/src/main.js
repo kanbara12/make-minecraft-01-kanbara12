@@ -15,7 +15,8 @@ import { stageShot } from './shots.js';
 
 const params = new URLSearchParams(window.location.search);
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam : 7;
+// A fresh isle each visit; ?seed=N pins one for a screenshot or a repeatable test.
+const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
 const shotName = params.get('shot');
 const shotMode = shotName !== null;
 
