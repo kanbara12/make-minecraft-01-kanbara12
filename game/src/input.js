@@ -1,62 +1,94 @@
-// Keyboard and mouse. Held keys walk and jump; the mouse aims at a cell; left click digs and right
-// click places; 1 to 3 pick the block. One-shot presses (start, pause, restart) are queued as bit
-// flags and taken once by the loop.
+// Keyboard, mouse and pointer lock, read into the few things the game asks for each frame:
+// a walk direction, a jump, a look delta, clicks, and one-shot key presses.
+const CAPTURED = new Set([
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight',
+  'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'KeyE', 'KeyM', 'KeyR',
+]);
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+export function createInput(canvas) {
+  const down = new Set();
+  const pressed = new Set();
+  const clicks = [];
+  let lookX = 0;
+  let lookY = 0;
 
-export function createInput(canvas, view) {
-  const held = new Set();
-  const mouse = { x: view.width / 2, y: view.height / 2, dig: false, place: false };
-  let actions = 0;
-  let slot = -1;
+  // A focused button keeps Space and Enter for itself, so a screen button can never fire while
+  // the player is jumping around the isle.
+  const onButton = (event) => {
+    const tag = event.target?.tagName;
+    return tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA';
+  };
 
   window.addEventListener('keydown', (event) => {
-    if (['Space', 'Enter'].includes(event.code) && !event.repeat) actions |= ACTION_CONFIRM;
-    if (['KeyP', 'Escape'].includes(event.code) && !event.repeat) actions |= ACTION_PAUSE;
-    if (/^Digit[1-3]$/.test(event.code)) slot = Number(event.code.slice(5)) - 1;
-    held.add(event.code);
-    if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
+    if (onButton(event) && (event.code === 'Space' || event.code === 'Enter')) return;
+    if (CAPTURED.has(event.code)) event.preventDefault();
+    if (event.repeat) return;
+    down.add(event.code);
+    pressed.add(event.code);
   });
-  window.addEventListener('keyup', (event) => held.delete(event.code));
-  window.addEventListener('blur', () => held.clear());
+  window.addEventListener('keyup', (event) => {
+    down.delete(event.code);
+  });
+  window.addEventListener('blur', () => down.clear());
+
+  canvas.addEventListener('mousedown', (event) => {
+    event.preventDefault();
+    clicks.push(event.button);
+  });
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-  canvas.addEventListener('pointermove', (event) => {
-    const box = canvas.getBoundingClientRect();
-    mouse.x = ((event.clientX - box.left) / box.width) * view.width;
-    mouse.y = ((event.clientY - box.top) / box.height) * view.height;
+
+  document.addEventListener('mousemove', (event) => {
+    if (document.pointerLockElement !== canvas) return;
+    lookX += event.movementX;
+    lookY += event.movementY;
   });
-  canvas.addEventListener('pointerdown', (event) => {
-    if (event.button === 0) mouse.dig = true;
-    if (event.button === 2) mouse.place = true;
-    actions |= ACTION_CONFIRM;
+  document.addEventListener('pointerlockchange', () => {
+    // A look delta from the moment the lock changed would spin the view on re-entry.
+    lookX = 0;
+    lookY = 0;
   });
 
+  canvas.addEventListener('click', () => {
+    if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+      const asked = canvas.requestPointerLock();
+      if (asked && asked.catch) asked.catch(() => {});
+    }
+  });
+
+  const locked = () => document.pointerLockElement === canvas;
+
   return {
-    mouse,
+    /** Forward and strafe, each -1, 0 or 1. */
     move() {
-      const left = held.has('KeyA') || held.has('ArrowLeft');
-      const right = held.has('KeyD') || held.has('ArrowRight');
-      return (right ? 1 : 0) - (left ? 1 : 0);
+      return {
+        forward: (down.has('KeyW') ? 1 : 0) - (down.has('KeyS') ? 1 : 0),
+        strafe: (down.has('KeyD') ? 1 : 0) - (down.has('KeyA') ? 1 : 0),
+      };
     },
-    jump() {
-      return held.has('KeyW') || held.has('ArrowUp') || held.has('Space');
+    sprint: () => down.has('ShiftLeft') || down.has('ShiftRight'),
+    jump: () => down.has('Space'),
+    /** Mouse movement since the last call; consumed. */
+    takeLook() {
+      const out = { x: lookX, y: lookY };
+      lookX = 0;
+      lookY = 0;
+      return out;
     },
-    takeSlot() {
-      const taken = slot;
-      slot = -1;
-      return taken;
-    },
+    /** The mouse buttons pressed since the last call; consumed. */
     takeClicks() {
-      const clicks = { dig: mouse.dig, place: mouse.place };
-      mouse.dig = false;
-      mouse.place = false;
-      return clicks;
+      const out = clicks.slice();
+      clicks.length = 0;
+      return out;
     },
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
+    /** True once for each press of a key. */
+    takePressed(code) {
+      if (!pressed.has(code)) return false;
+      pressed.delete(code);
+      return true;
     },
+    clearPressed() {
+      pressed.clear();
+    },
+    locked,
   };
 }
