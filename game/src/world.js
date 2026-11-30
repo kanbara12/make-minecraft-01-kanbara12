@@ -261,7 +261,7 @@ export function createWorld(random) {
   generate();
 
   return {
-    state, altars, ores, pits, generate, get, put, solidAt, topAt, dig, place, guardedAt, forEachSolid,
+    state, altars, ores, pits, get, solidAt, topAt, dig, place, guardedAt, forEachSolid,
     width: SIZE, height: HEIGHT, size: SIZE, seam: SEAM,
   };
 }

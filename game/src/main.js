@@ -254,18 +254,3 @@ if (shotMode) {
   hud.show('title');
   requestAnimationFrame(frame);
 }
-
-// A small handle for the local checks: the same calls the mouse makes, without the mouse.
-window.__twinholm = {
-  get world() { return world; },
-  get player() { return player; },
-  get mode() { return mode; },
-  shards,
-  renderer,
-  mineCell,
-  placeHere,
-  interact,
-  restart,
-  setSlot: (next) => { slot = next; },
-  eye: () => player.eye(),
-};

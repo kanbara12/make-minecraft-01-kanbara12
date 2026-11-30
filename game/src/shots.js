@@ -6,7 +6,7 @@
 //   play   the cover: twin towers and a bridge, both beacons lit
 //   twin   a starshard vein under the crosshair, two shards already in the pack
 //   win    the win screen with both altars burning
-import { GLASS, PLANK, WOOD } from './config.js';
+import { GLASS, PLANK, SHARD_GOAL, WOOD } from './config.js';
 import { mirrorX, placePair } from './mirror.js';
 
 /** Put one block and its twin down for a staged build; the scene is not a game action. */
@@ -89,6 +89,7 @@ export function stageShot(name, game) {
   const base = 16;
   twinTower(world, 20, 28, base, 6);
   twinBridge(world, base + 5, 28);
+  shards.run.shards = SHARD_GOAL;
   shards.run.altars = [4, 4];
   shards.run.light = 186;
   renderer.poseCamera([29, 24, 51], [24, 18, 31]);

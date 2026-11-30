@@ -35,8 +35,8 @@ The isle's light is a four-minute clock (`4:00`) at the top of the screen. When 
 zero the isle falls and the run is lost. Falling off the edge costs one of three hearts;
 lose all three and the run is lost.
 
-To start over, press **R**, or use the button on the win or lose screen. A run always starts
-from the title screen.
+To start over, press **R**, or use the button on the win or lose screen. Restarting drops you
+straight back onto the isle; the title screen only appears when the page first loads.
 
 ## Controls
 
@@ -112,9 +112,6 @@ Outside that folder, `game/vendor/three.min.js` is the three.js r160 minified bu
 downloaded with `npm pack`. `main.ts` copies `game/` and `screenshots/` to the output and
 writes `dossier.json`. `serve.ts` is the starter's local static server for `game/`, and
 `shots.json` records which query produced each screenshot.
-
-`main.js` also exposes a small `window.__twinholm` handle with the world, player and the
-same mine and place calls the mouse makes. The local headless playtest uses it.
 
 ## Hand-in
 

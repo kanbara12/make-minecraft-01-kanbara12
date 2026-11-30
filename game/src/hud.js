@@ -17,6 +17,8 @@ export function createHud() {
   const loseReason = byId('lose-reason');
   const winStats = byId('win-stats');
   const shardCount = byId('shard-count');
+  const shardTotal = document.createElement('span');
+  shardTotal.textContent = `/ ${SHARD_GOAL}`;
   const pipRow = byId('shard-pips');
   const lightTime = byId('light-time');
   const lightFill = byId('light-fill');
@@ -46,7 +48,9 @@ export function createHud() {
     const slot = document.createElement('div');
     slot.className = 'slot';
     slot.style.setProperty('--swatch', block.base);
-    slot.innerHTML = `<em>${i + 1}</em>${block.label}`;
+    const key = document.createElement('em');
+    key.textContent = String(i + 1);
+    slot.append(key, block.label);
     hotbar.append(slot);
     return slot;
   });
@@ -57,7 +61,8 @@ export function createHud() {
   function update(view) {
     if (view.shards !== last.shards) {
       last.shards = view.shards;
-      shardCount.innerHTML = `${view.shards} <span>/ ${SHARD_GOAL}</span>`;
+      shardCount.textContent = `${view.shards} `;
+      shardCount.append(shardTotal);
       pips.forEach((pip, i) => pip.classList.toggle('on', i < view.shards));
     }
     if (view.hearts !== last.hearts) {
